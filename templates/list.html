@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}{{ conf.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded-3 shadow-sm border-start border-4 border-{{ conf.accent_color }} d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-1">{{ conf.title }}</h1>
+                <p class="text-muted mb-0">{{ conf.description }} Hold-press any card to manage.</p>
+            </div>
+            <button class="btn btn-{{ conf.accent_color }} rounded-pill px-4 text-dark fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#addItemForm">➕ {{ conf.form_button_text }}</button>
+        </div>
+    </div>
+
+    <div class="col-12 collapse" id="addItemForm">
+        <div class="card card-body border-0 shadow-sm bg-white p-4 rounded-3">
+            <form action="/page/{{ module_key }}" method="POST">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold text-muted">Title</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold text-muted">URL / Link</label>
+                        <input type="url" name="url" class="form-control" placeholder="https://..." required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold text-muted">Category</label>
+                        <input type="text" name="category" list="dl_cats" class="form-control" required>
+                        <datalist id="dl_cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small fw-bold text-muted">Subcategory</label>
+                        <input type="text" name="subcategory" list="dl_subcats" class="form-control" required>
+                        <datalist id="dl_subcats">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted">Description</label>
+                        <textarea name="description" class="form-control" rows="2" required></textarea>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check form-switch bg-light p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" name="is_video" value="true" id="flexSwitchVideo">
+                            <label class="form-check-label small" for="flexSwitchVideo"><strong>📺 Embed as Video Component</strong></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-{{ conf.accent_color }} text-dark w-100 rounded-pill fw-bold">{{ conf.save_button_text }}</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% for item in items_list %}
+    <div class="col-12 col-md-6 col-card" data-id="{{ item.id }}" data-title="{{ item.title }}" data-category="{{ item.category }}" data-subcategory="{{ item.subcategory }}" data-url="{{ item.url }}" data-description="{{ item.description }}" data-video="{{ 'true' if item.is_video else 'false' }}">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-secondary text-dark fw-bold px-2 py-1" style="font-size: 0.7rem;">{{ item.category }} / {{ item.subcategory }}</span>
+                </div>
+                
+                <h4 class="fw-bold mb-2">
+                    <a href="{{ item.url }}" target="_blank" class="text-dark text-decoration-none item-target-link">{{ item.title }} 🔗</a>
+                </h4>
+                
+                <p class="text-muted small flex-grow-1 mb-3">{{ item.description }}</p>
+                
+                {% if item.is_video %}
+                <div class="mt-2 pt-2 border-top">
+                    <div class="ratio ratio-16x9 rounded overflow-hidden border bg-black shadow-sm">
+                        <iframe src="{{ item.url }}" title="{{ item.title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="actionMenuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body d-flex flex-column gap-2 p-3">
+                <h6 class="text-center fw-bold text-muted mb-1" id="menuTargetTitle">Manage</h6>
+                <button type="button" class="btn btn-outline-primary py-2 fw-bold" id="btnMenuEdit">✏️ Edit</button>
+                <button type="button" class="btn btn-outline-danger py-2 fw-bold" id="btnMenuDelete">🗑️ Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 border-0 shadow-lg">
+            <form action="/page/{{ module_key }}/edit" method="POST">
+                <input type="hidden" name="item_id" id="editFieldId">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Title</label><input type="text" name="title" id="editFieldTitle" class="form-control" required></div>
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">URL</label><input type="url" name="url" id="editFieldUrl" class="form-control" required></div>
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Category</label><input type="text" name="category" id="editFieldCat" class="form-control" required></div>
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Subcategory</label><input type="text" name="subcategory" id="editFieldSub" class="form-control" required></div>
+                    <div class="col-12"><label class="form-label small fw-bold text-muted">Description</label><textarea name="description" id="editFieldDesc" class="form-control" rows="2" required></textarea></div>
+                    
+                    <div class="col-12">
+                        <div class="form-check form-switch bg-light p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" name="is_video" value="true" id="editFieldVideo">
+                            <label class="form-check-label small" for="editFieldVideo"><strong>📺 Embed as Video Component</strong></label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 d-flex gap-2 pt-2"><button type="button" class="btn btn-light w-50" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success w-50 fw-bold">Save Changes</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form action="/page/{{ module_key }}/delete" method="POST" id="hiddenDeleteForm" style="display:none;"><input type="hidden" name="item_id" id="deleteFieldId"></form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let contextTimer;
+    const actionModal = new bootstrap.Modal(document.getElementById('actionMenuModal'));
+    const editModal = new bootstrap.Modal(document.getElementById('editItemModal'));
+    let activeItem = {};
+
+    document.querySelectorAll('.col-card').forEach(card => {
+        function triggerStart(e) {
+            // Allow clicking normal resource links directly without bringing up contextual modals
+            if (e.target.closest('.item-target-link') || e.target.closest('iframe')) return;
+            contextTimer = setTimeout(() => {
+                activeItem = {
+                    id: card.dataset.id,
+                    title: card.dataset.title,
+                    category: card.dataset.category,
+                    subcategory: card.dataset.subcategory,
+                    url: card.dataset.url,
+                    description: card.dataset.description,
+                    video: card.dataset.video === 'true'
+                };
+                document.getElementById('menuTargetTitle').innerText = activeItem.title;
+                actionModal.show();
+            }, 600);
+        }
+        function triggerEnd() { clearTimeout(contextTimer); }
+        card.addEventListener('touchstart', triggerStart, {passive: true});
+        card.addEventListener('touchend', triggerEnd);
+        card.addEventListener('mousedown', triggerStart);
+        card.addEventListener('mouseup', triggerEnd);
+        card.addEventListener('mouseleave', triggerEnd);
+    });
+
+    document.getElementById('btnMenuDelete').addEventListener('click', function() {
+        if(confirm("Permanently erase this item layout configuration?")) {
+            document.getElementById('deleteFieldId').value = activeItem.id;
+            document.getElementById('hiddenDeleteForm').submit();
+        }
+    });
+
+    document.getElementById('btnMenuEdit').addEventListener('click', function() {
+        document.getElementById('editFieldId').value = activeItem.id;
+        document.getElementById('editFieldTitle').value = activeItem.title;
+        document.getElementById('editFieldUrl').value = activeItem.url;
+        document.getElementById('editFieldCat').value = activeItem.category;
+        document.getElementById('editFieldSub').value = activeItem.subcategory;
+        document.getElementById('editFieldDesc').value = activeItem.description;
+        
+        // Dynamically initialize toggle state checkbox flag
+        document.getElementById('editFieldVideo').checked = activeItem.video;
+        
+        actionModal.hide();
+        editModal.show();
+    });
+});
+</script>
+{% endblock %}

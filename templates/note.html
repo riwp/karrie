@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded-3 shadow-sm border-start border-4 border-{{ theme_color }}">
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                {% if pagetype == 'progress' %}📈{% else %}🎯{% endif %} {{ title }}
+            </h1>
+            <p class="text-muted mb-0">{{ description }}</p>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0 bg-white p-4 rounded-3">
+            <h4 class="fw-bold mb-3 text-dark">Update Notes</h4>
+            
+            <form action="/manage/{{ pagetype }}" method="POST">
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted uppercase tracking-wider">
+                        Update your notes here
+                    </label>
+                    <textarea 
+                        name="page_text" 
+                        class="form-control font-monospace p-3 bg-light border-0 rounded-3 text-dark" 
+                        rows="12" 
+                        placeholder="Log performance adjustments, notes, or metrics splits here..."
+                        style="resize: vertical; font-size: 0.95rem; line-height: 1.6;"
+                    >{{ text_content }}</textarea>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">                    
+                    <button type="submit" class="btn btn-{{ theme_color }} rounded-pill px-5 fw-bold text-dark">
+                        💾 Save Dashboard Entries
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

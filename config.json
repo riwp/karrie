@@ -1,0 +1,62 @@
+{
+    "APP_TITLE": "Karrie's App",
+    "INDEX_TITLE": "Boxing & Training Home",
+    "INDEX_DESCRIPTION": "Select a module below to save drills, build workouts, define goals, and track progress.",
+    
+    "NAV_LINKS": [
+        {"name": "Home", "url": "/"},
+        {"name": "Drills", "url": "/page/drills"},
+        {"name": "Workouts", "url": "/collection/workouts"},
+        {"name": "Progress", "url": "/manage/progress"},
+        {"name": "Goals", "url": "/manage/goals"},
+        {"name": "Videos", "url": "/page/videos"}
+    ],
+
+    "MODULE_PAGES": {
+        "drills": {
+            "title": "Boxing Drills",
+            "description": "Save your favorite instructional drills and techniques across web sites.",
+            "db_file": "drills.json",
+            "categories_file": "drill_categories.json",
+            "accent_color": "primary",
+            "form_button_text": "Add New Drill",
+            "save_button_text": "Save Drill Entry"
+        },
+            "videos": {
+            "title": "Boxing Videos",
+            "description": "Save your favorite instructional videos and techniques across web sites.",
+            "db_file": "videos.json",
+            "categories_file": "video_categories.json",
+            "accent_color": "primary",
+            "form_button_text": "Add New Video",
+            "save_button_text": "Save Video Entry"
+        }
+    },
+
+    "COLLECTION_PAGES": {
+        "workouts": {
+            "title": "Manage Workouts",
+            "description": "Put together combinations of drills to have ready to go workouts.",
+            "db_file": "workouts.json",
+            "source_module": "drills",
+            "accent_color": "danger",
+            "form_button_text": "Build Workout Routine",
+            "save_button_text": "Assemble & Save Workout"
+        }
+    },
+
+    "NOTE_PAGES": {
+        "progress": {
+            "title": "Track Progress",
+            "description": "Reflect on your workouts, track your progress, and areas to improve to meet your goals",
+            "db_file": "progress.json",
+            "accent_color": "success"
+        },
+        "goals": {
+            "title": "Fighter Goals",
+            "description": "Define your goals to remain focused.",
+            "db_file": "goals.json",
+            "accent_color": "warning"
+        }
+    }
+}

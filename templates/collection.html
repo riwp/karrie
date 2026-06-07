@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}{{ conf.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded-3 shadow-sm border-start border-4 border-{{ conf.accent_color }} d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-1">{{ conf.title }}</h1>
+                <p class="text-muted mb-0">{{ conf.description }} Hold-press to manage.</p>
+            </div>
+            <button class="btn btn-{{ conf.accent_color }} rounded-pill px-4 text-dark fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#addColForm">⚙️ {{ conf.form_button_text }}</button>
+        </div>
+    </div>
+
+    <div class="col-12 collapse" id="addColForm">
+        <div class="card card-body border-0 shadow-sm bg-white p-4 rounded-3">
+            <form action="/collection/{{ collection_key }}" method="POST">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Name</label><input type="text" name="name" class="form-control" required></div>
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Description</label><input type="text" name="description" class="form-control" required></div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-muted d-block">Select Entries to Include</label>
+                        <div class="border rounded p-3 bg-light row g-2" style="max-height: 200px; overflow-y: auto;">
+                            {% for item in source_items %}
+                            <div class="col-12 col-sm-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="items" value="{{ item.id }}" id="chk_{{ loop.index }}">
+                                    <label class="form-check-label small" for="chk_{{ loop.index }}"><strong>{{ item.title }}</strong></label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check form-switch bg-light p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" name="is_video" value="true" id="addColVideo">
+                            <label class="form-check-label small fw-bold text-dark" for="addColVideo">📺 Embed Drills as Video Components</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 pt-2"><button type="submit" class="btn btn-{{ conf.accent_color }} text-dark w-100 rounded-pill fw-bold">{{ conf.save_button_text }}</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% for collection in collections_list %}
+    <div class="col-12 col-md-6 col-item" 
+         data-id="{{ collection.id }}" 
+         data-name="{{ collection.name }}" 
+         data-description="{{ collection.description }}" 
+         data-video="{{ 'true' if collection.is_video else 'false' }}"
+         data-items="{{ collection.inner_ids | tojson | forceescape }}">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+            <div class="card-body p-4 d-flex flex-column" style="cursor: pointer;">
+                <h4 class="card-title fw-bold text-danger mb-2">{{ collection.name }}</h4>
+                <p class="card-text text-muted small mb-3">{{ collection.description }}</p>
+                <div class="mt-2 flex-grow-1 border-top pt-3">
+                    <div class="d-flex flex-column gap-3">
+                        {% for sub_item in collection['items'] %}
+                        <div class="p-2 bg-light rounded border-start border-3 border-secondary">
+                            <h6 class="mb-1 small fw-bold">
+                                <a href="{{ sub_item.url }}" target="_blank" class="text-dark text-decoration-none col-link">{{ sub_item.title }} 🔗</a>
+                            </h6>
+                            {% if sub_item.description %}
+                            <p class="text-muted mb-2" style="font-size: 0.75rem; line-height: 1.2;">{{ sub_item.description }}</p>
+                            {% endif %}
+                            
+                            {% if collection.is_video and ("embed" in sub_item.url or "youtube" in sub_item.url or "youtu.be" in sub_item.url) %}
+                            <div class="my-2">
+                                <div class="ratio ratio-16x9 rounded overflow-hidden border bg-black shadow-sm">
+                                    <iframe src="{{ sub_item.url }}" title="{{ sub_item.title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <span class="badge bg-primary" style="font-size:0.65rem;">{{ sub_item.category }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="colActModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-body d-flex flex-column gap-2 p-3">
+                <h6 class="text-center fw-bold text-muted" id="colMenuTitle">Manage</h6>
+                <button type="button" class="btn btn-outline-primary py-2 fw-bold" id="colMenuEdit">✏️ Edit</button>
+                <button type="button" class="btn btn-outline-danger py-2 fw-bold" id="colMenuDel">🗑️ Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="colEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 border-0 shadow-lg">
+            <form action="/collection/{{ collection_key }}/edit" method="POST">
+                <input type="hidden" name="collection_id" id="editColId">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Name</label><input type="text" name="name" id="editColName" class="form-control" required></div>
+                    <div class="col-12 col-md-6"><label class="form-label small fw-bold text-muted">Description</label><input type="text" name="description" id="editColDesc" class="form-control" required></div>
+                    <div class="col-12">
+                        <div class="border rounded p-3 bg-light row g-2" style="max-height: 200px; overflow-y: auto;">
+                            {% for item in source_items %}
+                            <div class="col-12 col-sm-6">
+                                <div class="form-check">
+                                    <input class="form-check-input e-chk" type="checkbox" name="items" value="{{ item.id }}" id="e_chk_{{ loop.index }}">
+                                    <label class="form-check-label small" for="e_chk_{{ loop.index }}">{{ item.title }}</label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-check form-switch bg-light p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" name="is_video" value="true" id="editColVideo">
+                            <label class="form-check-label small fw-bold text-dark" for="editColVideo">📺 Embed Drills as Video Components</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 d-flex gap-2 pt-2"><button type="button" class="btn btn-light w-50" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success w-50 fw-bold">Save</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form action="/collection/{{ collection_key }}/delete" method="POST" id="colDelForm" style="display:none;"><input type="hidden" name="collection_id" id="delColId"></form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let timer; 
+    const aModal = new bootstrap.Modal(document.getElementById('colActModal'));
+    const eModal = new bootstrap.Modal(document.getElementById('colEditModal')); 
+    let sel = {};
+    
+    document.querySelectorAll('.col-item').forEach(card => {
+        function start(e) { 
+            if (e.target.closest('.col-link') || e.target.closest('iframe')) return; 
+            timer = setTimeout(() => { 
+                sel = { 
+                    id: card.dataset.id, 
+                    name: card.dataset.name, 
+                    description: card.dataset.description, 
+                    video: card.dataset.video === 'true',
+                    items: JSON.parse(card.dataset.items || '[]') 
+                }; 
+                document.getElementById('colMenuTitle').innerText = sel.name; 
+                aModal.show(); 
+            }, 600); 
+        }
+        function stop() { clearTimeout(timer); }
+        card.addEventListener('touchstart', start, {passive: true}); 
+        card.addEventListener('touchend', stop); 
+        card.addEventListener('mousedown', start); 
+        card.addEventListener('mouseup', stop); 
+        card.addEventListener('mouseleave', stop);
+    });
+    
+    document.getElementById('colMenuDel').addEventListener('click', function() { 
+        if(confirm("Delete collection?")) { 
+            document.getElementById('delColId').value = sel.id; 
+            document.getElementById('colDelForm').submit(); 
+        } 
+    });
+    
+    document.getElementById('colMenuEdit').addEventListener('click', function() { 
+        document.getElementById('editColId').value = sel.id; 
+        document.getElementById('editColName').value = sel.name; 
+        document.getElementById('editColDesc').value = sel.description; 
+        document.getElementById('editColVideo').checked = sel.video;
+        document.querySelectorAll('.e-chk').forEach(b => b.checked = sel.items.includes(b.value)); 
+        aModal.hide(); 
+        eModal.show(); 
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ index_title }}{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-5 bg-white rounded-3 shadow-sm text-center border-bottom border-3 border-light">
+    <h1 class="display-5 fw-bold text-dark mb-2">🚀 {{ index_title }}</h1>
+    <p class="lead text-muted mx-auto" style="max-width: 700px;">{{ description }}</p>
+</div>
+
+<div class="row g-4">
+    {% for card in cards %}
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ card.url }}" class="text-decoration-none text-dark h-100 d-block dashboard-card-link">
+            <div class="card h-100 shadow-sm p-3 border-0 border-start border-4 border-{{ card.color }} bg-white position-relative" style="transition: transform 0.2s ease, box-shadow 0.2s ease;">
+                <div class="card-body p-1 d-flex flex-column h-100">
+                    <h3 class="h5 mb-2 fw-bold text-dark d-flex align-items-center gap-2">
+                        {{ card.title }}
+                    </h3>
+                    <p class="text-muted small mb-0 flex-grow-1" style="line-height: 1.5;">
+                        {{ card.description }}
+                    </p>
+                    <div class="text-end mt-3 text-{{ card.color }} small fw-bold uppercase tracking-wider" style="font-size: 0.75rem;">
+                        Open Workspace ➔
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-warning text-center shadow-sm border-0">
+            No functional dynamic application modules detected inside your active configuration maps! Check your <code>config.json</code> file arrays.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+/* Smooth micro-interactions for touch & click navigation */
+.dashboard-card-link:hover .card {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+}
+.dashboard-card-link:active .card {
+    transform: translateY(0px);
+}
+</style>
+{% endblock %}

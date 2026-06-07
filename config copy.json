@@ -1,0 +1,82 @@
+{
+    "APP_TITLE": "Karrie's App",
+    "INDEX_TITLE": "Boxing & Performance Home",
+    "INDEX_DESCRIPTION": "Select a module below to start training, tracking your analytics, and managing your lifestyle routines.",
+    
+    "NAV_LINKS": [
+        {"name": "Home", "url": "/"},
+        {"name": "Drills", "url": "/page/drills"},
+        {"name": "Strength", "url": "/page/strength"},
+        {"name": "Nutrition", "url": "/page/nutrition"},
+        {"name": "Workouts", "url": "/collection/workouts"},
+        {"name": "Meal Plans", "url": "/collection/meals"},
+        {"name": "Progress", "url": "/manage/progress"},
+        {"name": "Goals", "url": "/manage/goals"}
+    ],
+
+    "MODULE_PAGES": {
+        "drills": {
+            "title": "Boxing Drills",
+            "description": "Master your fundamentals with touch-friendly instructional drill sets and techniques.",
+            "db_file": "drills.json",
+            "categories_file": "drill_categories.json",
+            "accent_color": "primary",
+            "form_button_text": "Add New Drill",
+            "save_button_text": "Save Drill Entry"
+        },
+        "strength": {
+            "title": "Strength Movements",
+            "description": "Log structural lifts, plyometrics, and core strengthening exercises.",
+            "db_file": "strength.json",
+            "categories_file": "strength_categories.json",
+            "accent_color": "info",
+            "form_button_text": "Add Movement",
+            "save_button_text": "Save Movement Entry"
+        },
+        "nutrition": {
+            "title": "Nutrition Library",
+            "description": "Catalog clean food ingredients, macronutrient values, or supplements.",
+            "db_file": "nutrition.json",
+            "categories_file": "nutrition_categories.json",
+            "accent_color": "success",
+            "form_button_text": "Add Food Item",
+            "save_button_text": "Save Ingredient Entry"
+        }
+    },
+
+    "COLLECTION_PAGES": {
+        "workouts": {
+            "title": "Daily Workouts",
+            "description": "High-intensity interval training routines optimized for performance.",
+            "db_file": "workouts.json",
+            "source_module": "drills",
+            "accent_color": "danger",
+            "form_button_text": "Build Workout Routine",
+            "save_button_text": "Assemble & Save Workout"
+        },
+        "meals": {
+            "title": "Meal Prep Plans",
+            "description": "Compile active food targets from your Nutrition Library into daily meal structures.",
+            "db_file": "meals.json",
+            "source_module": "nutrition",
+            "accent_color": "dark",
+            "form_button_text": "Design Meal Plan",
+            "save_button_text": "Assemble & Save Meal Plan"
+        }
+    },
+
+    "NOTE_PAGES": {
+        "progress": {
+            "title": "Track Progress",
+            "description": "Review analytics, weight history, and round stats cleanly stacked on any screen.",
+            "db_file": "progress.json",
+            "accent_color": "success"
+        },
+        "goals": {
+            "title": "Fighter Goals",
+            "description": "Define your milestones and track your journey from beginner to fighter.",
+            "db_file": "goals.json",
+            "accent_color": "warning"
+        }
+    }
+}

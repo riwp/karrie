@@ -1,0 +1,38 @@
+[
+    {
+        "category": "cat 1",
+        "subcategory": "sub cat 1"
+    },
+    {
+        "category": "asdf",
+        "subcategory": "sub cat 2"
+    },
+    {
+        "category": "asdf",
+        "subcategory": "asdf"
+    },
+    {
+        "category": "YT Cat",
+        "subcategory": "YT Cat"
+    },
+    {
+        "category": "YT Cat",
+        "subcategory": "YT Sub Cat"
+    },
+    {
+        "category": "GOOG Cat",
+        "subcategory": "GOOG Sub Cat"
+    },
+    {
+        "category": "Yahoo Cat",
+        "subcategory": "Yahoo Sub Cat"
+    },
+    {
+        "category": "Video",
+        "subcategory": "Boxing"
+    },
+    {
+        "category": "test",
+        "subcategory": "test"
+    }
+]
